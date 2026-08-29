@@ -1,10 +1,7 @@
 package org.skypro.skyshop.product;
-
 import org.skypro.skyshop.search.Searchable;
-
 public abstract class Product implements Searchable {
     private final String name;
-
     // Конструктор с проверкой названия
     public Product(String name) {
         // Проверка: название не должно быть null или "пустым" (включая пробелы)
@@ -13,29 +10,37 @@ public abstract class Product implements Searchable {
         }
         this.name = name;
     }
+    // Сравниваем продукты только по имени
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true; // если ссылки совпадают
+        if (o == null || getClass() != o.getClass()) return false; // если объект другого типа
+        Product product = (Product) o; // приводим к Product
+        return name.equals(product.name); // имена должны совпадать
+    }
 
+    // Хэш-код также только по имени
+    @Override
+    public int hashCode() {
+        return name.hashCode();
+    }
     // Геттер имени
     public String getName() {
         return name;
     }
-
     // Абстрактный метод для получения цены товара
     public abstract int getPrice();
-
     // Метод для проверки, является ли товар специальным
     public abstract boolean isSpecial();
-
     // Стандартный формат вывода информации о товаре
     @Override
     public String toString() {
         return getName() + ": " + getPrice();
     }
-
     @Override
     public String getSearchTerm() {
         return name;
     }
-
     @Override
     public String getContentType() {
         return "PRODUCT";

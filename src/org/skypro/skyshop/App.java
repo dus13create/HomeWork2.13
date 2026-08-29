@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.List;
 import java.util.TreeMap;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.skypro.skyshop.search.Searchable;
 
@@ -55,9 +57,15 @@ public class App {
 
                 // Поиск
         System.out.println("Все товары в алфавитном порядке:");
-        TreeMap<String, Searchable> allProducts = engine.search(""); // пустой термин подойдёт для всех, если matches реализован правильно
-        for (Searchable s : allProducts.values()) {
+        Set<Searchable> allProducts = engine.search("");
+        for (Searchable s : allProducts) {
             System.out.println(s.getStringRepresentation());
+        }
+        Set<Searchable> searchResults = engine.search("Яблоко");
+
+// Проходим по всем найденным объектам и выводим их строковое представление
+        for (Searchable s : searchResults) {
+            System.out.println(s.getStringRepresentation()); // Вывод информации о товаре или статье
         }
                 // Сценарий №1: удаляем существующий продукт
                 System.out.println("Удаляем 'Яблоко':");
