@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 import org.skypro.skyshop.search.Searchable;
+import java.util.stream.Collectors;
 
 public class SearchEngine {
     private final Set<Searchable> items = new HashSet<>();
@@ -16,19 +17,17 @@ public class SearchEngine {
 
 
     public Set<Searchable> search(String term) {
-        // Создаём TreeSet с компаратором: сначала по убыванию длины имени, потом по алфавиту
-        Set<Searchable> result = new TreeSet<>((a, b) -> {
-            int cmp = Integer.compare(b.getName().length(), a.getName().length());
-            if (cmp == 0) {
-                return a.getName().compareTo(b.getName());
-            }
-            return cmp;
-        });
-        for (Searchable item : items) {
-            if (item.matches(term)) {
-                result.add(item);
-            }
-        }
-        return result;
+        // Используем Stream API и специальный коллектор для TreeSet с нужным компаратором
+        return items.stream()
+                .filter(item -> item.matches(term))
+                .collect(Collectors.toCollection(() ->
+                        new TreeSet<>((a, b) -> {
+                            int cmp = Integer.compare(b.getName().length(), a.getName().length());
+                            if (cmp == 0) {
+                                return a.getName().compareTo(b.getName());
+                            }
+                            return cmp;
+                        })
+                ));
     }
 }

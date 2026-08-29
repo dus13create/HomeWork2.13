@@ -1,5 +1,7 @@
 package org.skypro.skyshop.basket;
+
 import java.util.*;
+import java.util.stream.Collectors;
 import org.skypro.skyshop.product.Product;
 
 public class ProductBasket {
@@ -17,43 +19,33 @@ public class ProductBasket {
         List<Product> removed = products.remove(name);
         return removed != null ? removed : new ArrayList<>();
     }
+
+    // Подсчет полной стоимости корзины через Stream API
     public int getTotalCost() {
-        int totalCost = 0;
-        for (List<Product> productList : products.values()) {
-            for (Product product : productList) {
-                totalCost += product.getPrice();
-            }
-        }
-        return totalCost;
+        return products.values().stream()
+                .flatMap(Collection::stream)
+                .mapToInt(Product::getPrice)
+                .sum();
     }
 
-    public int countSpecialProducts() {
-        int count = 0;
-        for (List<Product> productList : products.values()) {
-            for (Product product : productList) {
-                if (product.isSpecial()) {
-                    count++;
-                }
-            }
-        }
-        return count;
+    // Подсчет количества специальных товаров через Stream API
+    private long getSpecialCount() {
+        return products.values().stream()
+                .flatMap(Collection::stream)
+                .filter(Product::isSpecial)
+                .count();
     }
 
-
-
-
-
+    // Печать содержимого корзины через Stream API
     public void printBasketContents() {
         if (products.isEmpty()) {
             System.out.println("В корзине пусто");
             return;
         }
-        for (List<Product> productList : products.values()) {
-            for (Product product : productList) {
-                System.out.println(product);
-            }
-        }
+        products.values().stream()
+                .flatMap(Collection::stream)
+                .forEach(product -> System.out.println(product));
         System.out.println("Итого: " + getTotalCost());
-        System.out.println("Специальных товаров: " + countSpecialProducts());
+        System.out.println("Специальных товаров: " + getSpecialCount());
     }
 }
